@@ -1,141 +1,185 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JS Canvas Drawing App with Smiley</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    <title>Smiley Drawing Application</title>
 
-    body {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-    }
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            margin: 0;
+            padding: 20px;
+        }
 
-    h1 {
-      margin-bottom: 16px;
-      font-size: 1.8rem;
-      letter-spacing: 0.5px;
-      color: #38bdf8;
-    }
+        h1 {
+            color: #222;
+        }
 
-    .toolbar {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 12px 18px;
-      border-radius: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      max-width: 900px;
-      width: 100%;
-    }
+        .container {
+            background: white;
+            width: 80%;
+            max-width: 750px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #555;
+        }
 
-    .tool-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-right: 12px;
-      border-right: 1px solid #334155;
-    }
+        canvas {
+            background: white;
+            border: 3px solid #333;
+            border-radius: 10px;
+            cursor: crosshair;
+            width: 100%;
+            max-width: 600px;
+            touch-action: none;
+        }
 
-    .tool-group:last-child {
-      border-right: none;
-      padding-right: 0;
-    }
+        .tools {
+            margin: 15px;
+        }
 
-    button {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.2s ease;
-    }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #2575fc;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
 
-    button:hover {
-      background: #475569;
-    }
+        button:hover {
+            background: #174bb5;
+        }
 
-    button.active {
-      background: #0284c7;
-      color: #ffffff;
-      box-shadow: 0 0 0 2px #38bdf8;
-    }
-
-    button.danger {
-      background: #dc2626;
-    }
-
-    button.danger:hover {
-      background: #b91c1c;
-    }
-
-    label {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    input[type="color"] {
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      cursor: pointer;
-      background: transparent;
-    }
-
-    input[type="range"] {
-      cursor: pointer;
-      accent-color: #38bdf8;
-    }
-
-    .canvas-container {
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-      border: 3px solid #334155;
-    }
-
-    canvas {
-      display: block;
-      cursor: crosshair;
-    }
-  </style>
+        input {
+            margin: 8px;
+        }
+    </style>
 </head>
+
 <body>
 
-  <h1>JS Canvas Drawing Studio</h1>
+<div class="container">
 
-  <div class="toolbar">
-    <!-- Shapes & Brushes -->
-    <div class="tool-group">
-      <button class="tool-btn active" data-tool="brush">Brush</button>
-      <button class="tool-btn" data-tool="line">Line</button>
-      <button class="tool-btn" data-tool="rect">Rectangle</button>
-      <button class="tool-btn" data-tool="circle">Circle</button>
-      <button class="tool-btn" data-tool="smiley">😊 Smiley</button>
+    <h1>😊 Smiley Drawing Application</h1>
+    <p>Draw anything you like on the canvas!</p>
+
+    <div class="tools">
+
+        <label>Choose Color:</label>
+        <input type="color" id="color" value="#000000">
+
+        <label>Brush Size:</label>
+        <input type="range" id="size"
+               min="1" max="30" value="5">
+
+        <br>
+
+        <button onclick="setEraser()">Eraser</button>
+        <button onclick="drawSmiley()">Draw Smiley 😊</button>
+        <button onclick="clearCanvas()">Clear Canvas</button>
+
     </div>
 
-    <!-- Color
+    <canvas id="canvas" width="600" height="400"></canvas>
+
+</div>
+
+<script>
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let drawing = false;
+    let color = document.getElementById("color");
+    let size = document.getElementById("size");
+
+    function getPosition(e) {
+        const rect = canvas.getBoundingClientRect();
+
+        return {
+            x: (e.clientX - rect.left) * canvas.width / rect.width,
+            y: (e.clientY - rect.top) * canvas.height / rect.height
+        };
+    }
+
+    canvas.addEventListener("pointerdown", function(e) {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+
+        const pos = getPosition(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    });
+
+    canvas.addEventListener("pointermove", function(e) {
+        if (!drawing) return;
+
+        const pos = getPosition(e);
+
+        ctx.lineWidth = size.value;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = color.value;
+
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    });
+
+    canvas.addEventListener("pointerup", function() {
+        drawing = false;
+        ctx.beginPath();
+    });
+
+    canvas.addEventListener("pointercancel", function() {
+        drawing = false;
+        ctx.beginPath();
+    });
+
+    function setEraser() {
+        color.value = "#ffffff";
+    }
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawSmiley() {
+
+        ctx.beginPath();
+
+        // Face
+        ctx.arc(300, 200, 100, 0, Math.PI * 2);
+        ctx.fillStyle = "yellow";
+        ctx.fill();
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Left Eye
+        ctx.beginPath();
+        ctx.arc(265, 170, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "black";
+        ctx.fill();
+
+        // Right Eye
+        ctx.beginPath();
+        ctx.arc(335, 170, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Smile
+        ctx.beginPath();
+        ctx.arc(300, 195, 50, 0, Math.PI);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+    }
+
+</script>
+
+</body>
+</html>
