@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Canvas Drawing App with Smiley</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-size: 1.8rem;
+      letter-spacing: 0.5px;
+      color: #38bdf8;
+    }
+
+    .toolbar {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 12px 18px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 12px;
+      border-right: 1px solid #334155;
+    }
+
+    .tool-group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: #475569;
+    }
+
+    button.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.danger:hover {
+      background: #b91c1c;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="color"] {
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #38bdf8;
+    }
+
+    .canvas-container {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      border: 3px solid #334155;
+    }
+
+    canvas {
+      display: block;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>JS Canvas Drawing Studio</h1>
+
+  <div class="toolbar">
+    <!-- Shapes & Brushes -->
+    <div class="tool-group">
+      <button class="tool-btn active" data-tool="brush">Brush</button>
+      <button class="tool-btn" data-tool="line">Line</button>
+      <button class="tool-btn" data-tool="rect">Rectangle</button>
+      <button class="tool-btn" data-tool="circle">Circle</button>
+      <button class="tool-btn" data-tool="smiley">😊 Smiley</button>
+    </div>
+
+    <!-- Color
